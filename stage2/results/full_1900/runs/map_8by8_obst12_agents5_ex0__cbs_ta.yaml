@@ -1,0 +1,70 @@
+statistics:
+  cost: 14
+  makespan: 4
+  runtime: 0.000314685
+  highLevelExpanded: 5
+  lowLevelExpanded: 153
+  numTaskAssignments: 5
+schedule:
+  agent0:
+    - x: 4
+      y: 3
+      t: 0
+    - x: 5
+      y: 3
+      t: 1
+  agent1:
+    - x: 4
+      y: 2
+      t: 0
+    - x: 3
+      y: 2
+      t: 1
+    - x: 2
+      y: 2
+      t: 2
+    - x: 2
+      y: 1
+      t: 3
+  agent2:
+    - x: 5
+      y: 3
+      t: 0
+    - x: 6
+      y: 3
+      t: 1
+    - x: 6
+      y: 2
+      t: 2
+    - x: 6
+      y: 1
+      t: 3
+  agent3:
+    - x: 0
+      y: 6
+      t: 0
+    - x: 0
+      y: 5
+      t: 1
+    - x: 0
+      y: 4
+      t: 2
+    - x: 0
+      y: 3
+      t: 3
+  agent4:
+    - x: 3
+      y: 5
+      t: 0
+    - x: 2
+      y: 5
+      t: 1
+    - x: 1
+      y: 5
+      t: 2
+    - x: 0
+      y: 5
+      t: 3
+    - x: 0
+      y: 4
+      t: 4

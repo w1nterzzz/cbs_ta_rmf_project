@@ -1,0 +1,37 @@
+# 手工验收反例：第 3 拍到第 4 拍，两车沿同一条边对向换位。
+statistics:
+  cost: 8
+  makespan: 4
+schedule:
+  agent0:
+    - x: 0
+      y: 0
+      t: 0
+    - x: 1
+      y: 0
+      t: 1
+    - x: 2
+      y: 0
+      t: 2
+    - x: 3
+      y: 0
+      t: 3
+    - x: 4
+      y: 0
+      t: 4
+  agent1:
+    - x: 1
+      y: 0
+      t: 0
+    - x: 2
+      y: 0
+      t: 1
+    - x: 3
+      y: 0
+      t: 2
+    - x: 4
+      y: 0
+      t: 3
+    - x: 3
+      y: 0
+      t: 4

@@ -1,0 +1,24 @@
+# Python bytecode & editor configs
+__pycache__/
+*.pyc
+.vscode/
+
+# Third-party upstream repositories (cloned separately; pinned commits in README.md)
+stage1/multi_agent_path_planning/
+stage2/libMultiRobotPlanning/
+
+# C++ build directory & solver working graph
+stage2/build/
+stage2/searchGraph.dot
+
+# Generated 1,900 converted inputs (reproducible via `python3 prepare_all.py`)
+stage2/prepared_instances/
+
+# Bulk intermediate run outputs (218 MB), keeping representative paired examples (ex0 & ex2)
+stage2/results/agents5_ex0_cbs_ta.yaml
+stage2/results/single_pair/
+stage2/results/pilot_30/runs/
+stage2/results/full_1900/records.jsonl
+stage2/results/full_1900/runs/*
+!stage2/results/full_1900/runs/map_8by8_obst12_agents5_ex0__*.yaml
+!stage2/results/full_1900/runs/map_8by8_obst12_agents5_ex2__*.yaml
