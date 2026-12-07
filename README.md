@@ -12,7 +12,7 @@ Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignmen
 |---|---|---|
 | `stage1/` | Hand-traced 2-agent Conflict-Based Search (CBS) vertex & edge-swap conflict resolution | Completed |
 | `stage2/` | CBS-TA vs. TA+CBS baseline, independent trajectory verifier, 1,900-pair (3,800-run) benchmark & Figure 3 reproduction | Completed |
-| `stage3/` | ROS 2 Jazzy (`ament_python` + `RViz2`) synchronized replay of conflict & task reassignment | Planned |
+| `stage3/` | ROS 2 Jazzy (`ament_python` + `RViz2`) synchronized replay of conflict & task reassignment | Completed |
 | `stage4/` | Open-RMF Office dual-robot (`tinyRobot1`, `tinyRobot2`) goal mapping & task dispatch verification | Planned |
 
 ---
@@ -27,6 +27,7 @@ Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignmen
   - `stage2/check_trajectory.py` — Independent trajectory verifier checking completeness, agent set matching, start/goal validity, unique goal assignment, grid bounds, obstacles, Manhattan step validity, vertex conflicts, edge swaps, solver cost consistency, and permanent-arrival step sum (`stay_cost`).
   - `stage2/run_pair.py`, `stage2/run_pilot.py`, `stage2/run_experiment.py` — Paired experimental runners with 30.0s wall-clock cutoff, status classification, automatic verification, and JSONL checkpoint/resume.
   - `stage2/summarize_fig3.py`, `stage2/plot_fig3.py` — Paired statistical aggregation and 5-panel reproduction plotting.
+  - `stage3/cases/` & `stage3/src/cbs_ta_rviz/` — Tri-stage twin-robot evidence (`case_a_root_conflict.yaml`, `case_b_ta_plus_cbs.yaml`, `case_c_cbs_ta.yaml`) and ROS 2 Jazzy `ament_python` synchronized trajectory replay node + RViz2 launch configuration (`MarkerArray`, `nav_msgs/Path`, live conflict highlighting, and `pause_step` frame freeze).
 
 ---
 
@@ -67,3 +68,33 @@ python3 run_experiment.py
 python3 summarize_fig3.py
 python3 plot_fig3.py
 ```
+
+---
+
+## Reproducing Stage 3 (ROS 2 Jazzy + RViz2 Synchronized Replay)
+
+`stage3/` replays the same 5×2 twin-robot instance (`cases/input.yaml`) across three stages from the pinned `4c75fa20c4` solver:
+- **Case A (`case_a_root_conflict.yaml`)**: Initial root-node assignment (`agent0 -> (4,0)`, `agent1 -> (3,0)`, lower-bound cost `6`), automatically pausing on the first vertex conflict at `t = 3`, `(3, 0)`.
+- **Case B (`case_b_ta_plus_cbs.yaml`)**: Locked initial assignment (`TA+CBS`, `--maxTaskAssignments 0`), detouring into alcove `(2, 1)` with conflict-free cost `8`.
+- **Case C (`case_c_cbs_ta.yaml`)**: Joint task reassignment (`CBS-TA`, `agent0 -> (3,0)`, `agent1 -> (4,0)`), moving straight in parallel with optimal conflict-free cost `6`.
+
+```bash
+cd stage3
+source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+
+# 1. Default launch: replay Case A and auto-pause on conflict frame (step 3)
+ros2 launch cbs_ta_rviz replay.launch.py
+
+# 2. Replay Case B (TA+CBS detour, cost = 8)
+ros2 launch cbs_ta_rviz replay.launch.py \
+  trajectory_file:=$(pwd)/cases/case_b_ta_plus_cbs.yaml \
+  pause_step:=-1 loop:=true
+
+# 3. Replay Case C (CBS-TA goal swap, cost = 6)
+ros2 launch cbs_ta_rviz replay.launch.py \
+  trajectory_file:=$(pwd)/cases/case_c_cbs_ta.yaml \
+  pause_step:=-1 loop:=true
+```
+

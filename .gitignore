@@ -11,6 +11,14 @@ stage2/libMultiRobotPlanning/
 stage2/build/
 stage2/searchGraph.dot
 
+# ROS 2 colcon build/install/log artifacts
+stage3/build/
+stage3/install/
+stage3/log/
+stage4/build/
+stage4/install/
+stage4/log/
+
 # Generated 1,900 converted inputs (reproducible via `python3 prepare_all.py`)
 stage2/prepared_instances/
 
