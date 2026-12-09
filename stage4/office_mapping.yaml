@@ -1,0 +1,24 @@
+note: "Grid step cost is only for RViz Case B vs Case C comparison; Open-RMF handles continuous routing and traffic."
+fleet_name: "tinyRobot"
+level_name: "L1"
+arrival_tolerance_m: 0.5
+
+robots:
+  agent0:
+    rmf_robot: "tinyRobot1"
+    cbs_start: [0, 0]
+    rmf_spawn_waypoint: "tinyRobot1_charger"
+    rmf_spawn_xy: [10.4331, -5.5751]
+  agent1:
+    rmf_robot: "tinyRobot2"
+    cbs_start: [1, 0]
+    rmf_spawn_waypoint: "tinyRobot2_charger"
+    rmf_spawn_xy: [20.4237, -5.3121]
+
+goals:
+  "3,0":
+    waypoint: "pantry"
+    target_xy: [16.8463, -5.4041]
+  "4,0":
+    waypoint: "patrol_C"
+    target_xy: [18.8138, -11.0790]

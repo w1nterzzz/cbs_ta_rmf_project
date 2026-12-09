@@ -6,6 +6,9 @@ __pycache__/
 # Third-party upstream repositories (cloned separately; pinned commits in README.md)
 stage1/multi_agent_path_planning/
 stage2/libMultiRobotPlanning/
+stage4/rmf_demos_ws/
+stage5/rmf_demos_ws/
+stage6/rmf_demos_ws/
 
 # C++ build directory & solver working graph
 stage2/build/
@@ -18,6 +21,12 @@ stage3/log/
 stage4/build/
 stage4/install/
 stage4/log/
+stage5/build/
+stage5/install/
+stage5/log/
+stage6/build/
+stage6/install/
+stage6/log/
 
 # Generated 1,900 converted inputs (reproducible via `python3 prepare_all.py`)
 stage2/prepared_instances/

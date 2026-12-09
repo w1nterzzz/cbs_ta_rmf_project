@@ -1,0 +1,69 @@
+{
+  "mode": "cbs_ta",
+  "grid_cost": 6,
+  "all_passed": true,
+  "vehicles": [
+    {
+      "cbs_agent": "agent0",
+      "cbs_goal": [
+        3,
+        0
+      ],
+      "mapped_fleet": "tinyRobot",
+      "expected_robot": "tinyRobot1",
+      "mapped_waypoint": "pantry",
+      "expected_level": "L1",
+      "target_xy": [
+        16.8463,
+        -5.4041
+      ],
+      "tolerance_m": 0.5,
+      "request_id": "direct_tinyRobot1_1d96d3a9",
+      "response_success": true,
+      "booking_id": "direct_tinyRobot1_1d96d3a9",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot1",
+      "unix_millis_finish_time": 537070,
+      "arrival_pose": {
+        "sim_time_sec": 536.97,
+        "level_name": "L1",
+        "x": 16.8462,
+        "y": -5.4368,
+        "yaw": 1.5681
+      },
+      "distance_error_m": 0.0327,
+      "passed": true
+    },
+    {
+      "cbs_agent": "agent1",
+      "cbs_goal": [
+        4,
+        0
+      ],
+      "mapped_fleet": "tinyRobot",
+      "expected_robot": "tinyRobot2",
+      "mapped_waypoint": "patrol_C",
+      "expected_level": "L1",
+      "target_xy": [
+        18.8138,
+        -11.079
+      ],
+      "tolerance_m": 0.5,
+      "request_id": "direct_tinyRobot2_56db6555",
+      "response_success": true,
+      "booking_id": "direct_tinyRobot2_56db6555",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot2",
+      "unix_millis_finish_time": 530370,
+      "arrival_pose": {
+        "sim_time_sec": 530.27,
+        "level_name": "L1",
+        "x": 18.8135,
+        "y": -11.0609,
+        "yaw": -1.5533
+      },
+      "distance_error_m": 0.0181,
+      "passed": true
+    }
+  ]
+}

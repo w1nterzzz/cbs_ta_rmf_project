@@ -1,6 +1,6 @@
 # CBS-TA Quantitative Reproduction & ROS 2 / Open-RMF Multi-Robot Demo
 
-Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignment (CBS-TA)** (Hönig et al., AAMAS 2018, Figure 3 comparison of CBS-TA vs. TA+CBS), paired with independent trajectory verification and upcoming ROS 2 RViz2 / Open-RMF multi-robot execution demos.
+Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignment (CBS-TA)** (Hönig et al., AAMAS 2018, Figure 3 comparison of CBS-TA vs. TA+CBS), paired with independent trajectory verification, ROS 2 Jazzy RViz2 replay, and Open-RMF Gazebo Harmonic multi-robot task allocation & execution demos.
 
 ![CBS-TA vs. TA+CBS in Figure 3](stage2/results/full_1900/fig3_reproduction.png)
 
@@ -13,7 +13,9 @@ Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignmen
 | `stage1/` | Hand-traced 2-agent Conflict-Based Search (CBS) vertex & edge-swap conflict resolution | Completed |
 | `stage2/` | CBS-TA vs. TA+CBS baseline, independent trajectory verifier, 1,900-pair (3,800-run) benchmark & Figure 3 reproduction | Completed |
 | `stage3/` | ROS 2 Jazzy (`ament_python` + `RViz2`) synchronized replay of conflict & task reassignment | Completed |
-| `stage4/` | Open-RMF Office dual-robot (`tinyRobot1`, `tinyRobot2`) goal mapping & task dispatch verification | Planned |
+| `stage4/` | Open-RMF Office dual-robot (`tinyRobot1`, `tinyRobot2`) live CBS-TA goal mapping, directed dispatch & arrival pose verification | Completed |
+| `stage5/` | Online rolling-horizon 2-robot CBS-TA replanning & mid-flight task preemption (`cancel_task_request`) under staggered task arrivals | Planned |
+| `stage6/` | Scaled 5-robot (`tinyRobot1`–`tinyRobot5`) Open-RMF Office multi-wave staggered task arrivals & joint CBS-TA reallocation | Planned |
 
 ---
 
@@ -22,12 +24,14 @@ Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignmen
 - **Upstream third-party solvers (cloned separately, not modified):**
   - Stage 1 reference CBS solver: [`atb033/multi_agent_path_planning`](https://github.com/atb033/multi_agent_path_planning) (commit `89f69e1`)
   - Stage 2 C++ solver & benchmark instances: [`whoenig/libMultiRobotPlanning`](https://github.com/whoenig/libMultiRobotPlanning) (commit `4c75fa20c435c440d8b6bd6dc81668ddc7296ba0`, `benchmark/8x8_obst12`)
+  - Stage 4–6 Open-RMF simulation environment: [`open-rmf/rmf_demos`](https://github.com/open-rmf/rmf_demos) (`jazzy` branch, Gazebo Harmonic `office` world)
 - **Original code authored in this repository:**
   - `stage2/prepare_instance.py`, `stage2/prepare_all.py` — Anonymous-task instance converter (`potentialGoals`), duplicate-goal check, and 4-connected BFS static reachability verification across 1,900 instances.
   - `stage2/check_trajectory.py` — Independent trajectory verifier checking completeness, agent set matching, start/goal validity, unique goal assignment, grid bounds, obstacles, Manhattan step validity, vertex conflicts, edge swaps, solver cost consistency, and permanent-arrival step sum (`stay_cost`).
   - `stage2/run_pair.py`, `stage2/run_pilot.py`, `stage2/run_experiment.py` — Paired experimental runners with 30.0s wall-clock cutoff, status classification, automatic verification, and JSONL checkpoint/resume.
   - `stage2/summarize_fig3.py`, `stage2/plot_fig3.py` — Paired statistical aggregation and 5-panel reproduction plotting.
   - `stage3/cases/` & `stage3/src/cbs_ta_rviz/` — Tri-stage twin-robot evidence (`case_a_root_conflict.yaml`, `case_b_ta_plus_cbs.yaml`, `case_c_cbs_ta.yaml`) and ROS 2 Jazzy `ament_python` synchronized trajectory replay node + RViz2 launch configuration (`MarkerArray`, `nav_msgs/Path`, live conflict highlighting, and `pause_step` frame freeze).
+  - `stage4/office_mapping.yaml`, `stage4/dispatch_cbs_ta.py`, `stage4/verify_execution.py` — Explicit robot/waypoint mapping table, directed `robot_task_request` dispatcher, live C++ `cbs_ta` vs. `TA+CBS` assignment comparison, and WebSocket `task_state_update` + `/fleet_states` instant-of-arrival pose verification (capturing arrival coordinates prior to Open-RMF `park` return).
 
 ---
 
@@ -96,5 +100,23 @@ ros2 launch cbs_ta_rviz replay.launch.py \
 ros2 launch cbs_ta_rviz replay.launch.py \
   trajectory_file:=$(pwd)/cases/case_c_cbs_ta.yaml \
   pause_step:=-1 loop:=true
+```
+
+---
+
+## Reproducing Stage 4 (Open-RMF Jazzy Office Dual-Robot Execution)
+
+`stage4/` invokes the pinned C++ `cbs_ta` solver on `stage3/cases/input.yaml` to compare locked initial assignment (`TA+CBS`, `cost = 8`: `tinyRobot1 -> patrol_C`, `tinyRobot2 -> pantry`) against joint reassignment (`CBS-TA`, `cost = 6`: `tinyRobot1 -> pantry`, `tinyRobot2 -> patrol_C`), dispatches directed `robot_task_request` goals to Open-RMF's `tinyRobot` fleet in Gazebo Harmonic, and snapshots each robot's `/fleet_states` pose at the exact instant `task_state_update` reports `status = completed` (archived in `stage4/results/office_arrival_evidence.json`: `tinyRobot1 -> pantry` error `0.0327 m`, `tinyRobot2 -> patrol_C` error `0.0181 m`, both within `0.5 m` tolerance).
+
+```bash
+# Terminal 1: Launch Open-RMF Office in Gazebo Harmonic with WebSocket state broadcast
+source /opt/ros/jazzy/setup.bash
+source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
+ros2 launch rmf_demos_gz office.launch.xml server_uri:="ws://127.0.0.1:7878"
+
+# Terminal 2: Run live C++ solver comparison, directed dispatch, and arrival verification
+source /opt/ros/jazzy/setup.bash
+source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
+python3 stage4/verify_execution.py
 ```
 
