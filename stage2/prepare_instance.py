@@ -5,6 +5,7 @@ import yaml
 
 
 def prepare_one(input_path):
+    """check bfs reachability -> convert single goal to shared potentialGoals pool"""
     output_path = os.path.join("prepared_instances", os.path.basename(input_path))
 
     with open(input_path, encoding="utf-8") as f:
@@ -14,6 +15,7 @@ def prepare_one(input_path):
     obstacles = {(x, y) for x, y in (data["map"].get("obstacles") or [])}
     goals = []
 
+    # bfs check start -> goal reachability for each agent
     for agent in data["agents"]:
         start = tuple(agent["start"])
         target = tuple(agent["goal"])
@@ -40,8 +42,8 @@ def prepare_one(input_path):
         assert goal not in goals
         goals.append(goal)
 
+    # assign shared anonymous goal pool to every agent
     for agent in data["agents"]:
-        del agent["goal"]
         agent["potentialGoals"] = [[x, y] for x, y in goals]
 
     os.makedirs("prepared_instances", exist_ok=True)

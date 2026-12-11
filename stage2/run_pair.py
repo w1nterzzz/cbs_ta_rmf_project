@@ -1,6 +1,8 @@
+"""run cbs_ta vs ta_plus_cbs on one instance -> verify trajectory and save pair record"""
+
 import sys
 import subprocess
-import time 
+import time
 import os
 import yaml
 
@@ -15,6 +17,7 @@ methods = [
 
 records = []
 
+# run both solver modes with 30s wall-clock timeout
 for method, extra_args in methods:
     out_yaml = f"results/single_pair/{stem}__{method}.yaml"
     log_path = f"results/single_pair/{stem}__{method}.log" 
@@ -44,6 +47,7 @@ for method, extra_args in methods:
     cost = None
     verify_output = None
 
+    # classify exit status and verify output trajectory
     if timed_out:
         status = "TIMEOUT"
     elif proc.returncode != 0:

@@ -1,0 +1,91 @@
+{
+  "wave1": {
+    "robot": "tinyRobot1",
+    "initial_waypoint": "patrol_C",
+    "initial_booking_id": "direct_tinyRobot1_be36ed77",
+    "departure_pose": {
+      "sim_time_sec": 13.6,
+      "level_name": "L1",
+      "x": 10.4331,
+      "y": -5.5751,
+      "yaw": 1.3286
+    }
+  },
+  "wave2_replan": {
+    "new_task_waypoint": "pantry",
+    "trigger_moved_m": 2.1526,
+    "trigger_poses": {
+      "tinyRobot1": {
+        "sim_time_sec": 28.6,
+        "level_name": "L1",
+        "x": 12.0591,
+        "y": -6.9857,
+        "yaw": 0.0218
+      },
+      "tinyRobot2": {
+        "sim_time_sec": 28.6,
+        "level_name": "L1",
+        "x": 20.4237,
+        "y": -5.3121,
+        "yaw": -0.7124
+      }
+    },
+    "keep_old_grid_cost": 16,
+    "cbs_ta_replan_grid_cost": 14,
+    "saved_grid_steps": 2,
+    "new_assignment": {
+      "tinyRobot1": "pantry",
+      "tinyRobot2": "patrol_C"
+    },
+    "preemption": {
+      "cancelled_booking_id": "direct_tinyRobot1_be36ed77",
+      "cancel_request_id": "cancel_79686045",
+      "cancel_success": true
+    }
+  },
+  "all_passed": true,
+  "vehicles": [
+    {
+      "expected_robot": "tinyRobot1",
+      "reassigned_waypoint": "pantry",
+      "target_xy": [
+        16.8463,
+        -5.4041
+      ],
+      "request_id": "direct_tinyRobot1_41257c82",
+      "booking_id": "direct_tinyRobot1_41257c82",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot1",
+      "arrival_pose": {
+        "sim_time_sec": 50.4,
+        "level_name": "L1",
+        "x": 16.8462,
+        "y": -5.4395,
+        "yaw": 1.5685
+      },
+      "distance_error_m": 0.0354,
+      "passed": true
+    },
+    {
+      "expected_robot": "tinyRobot2",
+      "reassigned_waypoint": "patrol_C",
+      "target_xy": [
+        18.8138,
+        -11.079
+      ],
+      "request_id": "direct_tinyRobot2_5d18fbea",
+      "booking_id": "direct_tinyRobot2_5d18fbea",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot2",
+      "arrival_pose": {
+        "sim_time_sec": 55.5,
+        "level_name": "L1",
+        "x": 18.8135,
+        "y": -11.0591,
+        "yaw": -1.5533
+      },
+      "distance_error_m": 0.0199,
+      "passed": true
+    }
+  ]
+}

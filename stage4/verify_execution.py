@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Live C++ CBS-TA solving, RMF directed dispatch, and arrival verification."""
-
 import argparse
 import asyncio
 import json
@@ -29,7 +26,7 @@ import yaml
 def run_live_solver_pair(
     solver_bin: Path, input_yaml: Path, mapping_yaml: Path
 ) -> dict[str, tuple[int, list[dict]]]:
-    """Run C++ solver in TA+CBS and CBS-TA modes and print goal comparison."""
+    """run C++ solver in ta_plus_cbs vs cbs_ta modes -> compare cost and goals"""
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
         out_b = tmp_path / 'ta_plus_cbs.yaml'
@@ -85,7 +82,7 @@ def run_live_solver_pair(
 def start_task_ws_server(
     host: str, port: int, connected_evt: threading.Event, on_completed
 ) -> None:
-    """Run background WebSocket server receiving RMF task_state_update msgs."""
+    """start background ws server to catch rmf task_state_update completed msgs"""
 
     async def _handle_ws(websocket, path=None):
         connected_evt.set()
@@ -125,7 +122,7 @@ def start_task_ws_server(
 
 
 def main() -> None:
-    """Run live solver comparison, RMF dispatch, and arrival capture."""
+    """live C++ solve -> dispatch to rmf -> snapshot arrival poses and check tolerance"""
     base_dir = Path(__file__).resolve().parent
     repo_dir = resolve_repo_dir(base_dir)
     default_solver = repo_dir / 'stage2' / 'build' / 'cbs_ta'
@@ -164,6 +161,7 @@ def main() -> None:
     ws_connected = threading.Event()
 
     def on_fleet_state(msg: FleetState) -> None:
+        """update latest bot poses from /fleet_states"""
         if msg.name != map_cfg['fleet_name']:
             return
         for robot in msg.robots:
@@ -178,6 +176,7 @@ def main() -> None:
             }
 
     def on_task_completed(task_state: dict) -> None:
+        """save arrival pose snapshot when task completes"""
         b_id = task_state.get('booking', {}).get('id')
         if not b_id or b_id in completed_records:
             return
@@ -199,6 +198,7 @@ def main() -> None:
     try:
         node.wait_ready()
 
+        # wait for /fleet_states and ws connection
         prep_deadline = time.monotonic() + 10.0
         while time.monotonic() < prep_deadline:
             rclpy.spin_once(node, timeout_sec=0.1)
@@ -211,6 +211,7 @@ def main() -> None:
                 f'No RMF WebSocket connection on ws://127.0.0.1:{args.ws_port}'
             )
 
+        # dispatch selected solver jobs to rmf
         dispatched = []
         for job in jobs:
             req_id, resp = node.send_directed_go_to_place(
@@ -225,6 +226,7 @@ def main() -> None:
             )
             dispatched.append((job, req_id, resp, b_id))
 
+        # wait for all tasks to finish and check arrival tolerance
         needed_ids = {b_id for _, _, _, b_id in dispatched}
         wait_deadline = time.monotonic() + args.timeout
         while time.monotonic() < wait_deadline:

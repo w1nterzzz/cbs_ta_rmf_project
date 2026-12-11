@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Dispatch CBS-TA assigned goals to Open-RMF Office robots."""
-
 import argparse
 import json
 import time
@@ -21,17 +18,17 @@ import yaml
 
 
 def resolve_repo_dir(base_dir: Path) -> Path:
-    """Resolve main project root from either standalone or archived stage4."""
+    """find main project dir from standalone or archived stage4"""
     if (base_dir.parent / 'stage3').is_dir():
         return base_dir.parent
     return base_dir.parent / 'cbs_ta_rmf_project'
 
 
 class CbsTaDispatcher(Node):
-    """Send directed robot_task_request messages to Open-RMF."""
+    """ros2 node to send directed robot_task_request to rmf"""
 
     def __init__(self, use_sim_time: bool = True):
-        """Initialize dispatcher node and RMF task API topics."""
+        """init node, sim clock and transient_local task api pub/sub"""
         super().__init__('cbs_ta_dispatcher')
 
         if use_sim_time:
@@ -56,10 +53,11 @@ class CbsTaDispatcher(Node):
         )
 
     def _on_response(self, msg: ApiResponse) -> None:
+        """cache json response by request_id"""
         self.responses[msg.request_id] = json.loads(msg.json_msg)
 
     def wait_ready(self, timeout_sec: float = 5.0) -> None:
-        """Wait for task API subscriber discovery and non-zero sim clock."""
+        """wait until task api subscriber and sim clock are active"""
         deadline = time.monotonic() + timeout_sec
         while time.monotonic() < deadline:
             rclpy.spin_once(self, timeout_sec=0.1)
@@ -71,7 +69,7 @@ class CbsTaDispatcher(Node):
     def send_directed_go_to_place(
         self, fleet_name: str, robot_name: str, waypoint: str
     ) -> tuple[str, dict]:
-        """Dispatch a directed go_to_place request and return its response."""
+        """send go_to_place for one bot -> wait and return rmf response"""
         now_msg = self.get_clock().now().to_msg()
         now_ms = now_msg.sec * 1000 + round(now_msg.nanosec / 1e6)
 
@@ -123,7 +121,7 @@ class CbsTaDispatcher(Node):
 def load_dispatch_jobs(
     trajectory_path: Path, mapping_path: Path
 ) -> list[dict]:
-    """Read solver trajectory output and map final goals to RMF waypoints."""
+    """read solver trajectory yaml -> map each agent goal to rmf bot and waypoint"""
     with open(trajectory_path, 'r', encoding='utf-8') as f:
         plan_data = yaml.safe_load(f)
 
@@ -148,7 +146,7 @@ def load_dispatch_jobs(
 
 
 def main() -> None:
-    """Parse CLI arguments and dispatch mapped CBS-TA tasks."""
+    """load mapped cbs_ta jobs and dispatch to rmf"""
     base_dir = Path(__file__).resolve().parent
     repo_dir = resolve_repo_dir(base_dir)
     default_plan = repo_dir / 'stage3' / 'cases' / 'case_c_cbs_ta.yaml'

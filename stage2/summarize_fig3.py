@@ -1,3 +1,5 @@
+"""pair 3800 runs -> compute per-scale success rate, common-success averages and savings"""
+
 import json
 
 with open("results/full_1900/summary.json", encoding="utf-8") as f:
@@ -5,6 +7,8 @@ with open("results/full_1900/summary.json", encoding="utf-8") as f:
 
 records = data["records"]
 pairs = {}
+
+# group records by (num_agents, ex)
 for r in records:
     key = (r["num_agents"], r["ex"])
     if key not in pairs:
@@ -16,6 +20,7 @@ assert len(pairs) == 1900
 per_scale = []
 histograms = {}
 
+# compute paired stats per agent count and 5/9/19 savings histograms
 for n in range(1, 20):                           
     group = [pairs[(n, ex)] for ex in range(100)]  
 

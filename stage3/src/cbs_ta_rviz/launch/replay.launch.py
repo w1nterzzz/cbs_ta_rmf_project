@@ -8,6 +8,7 @@ from launch_ros.actions import Node
 
 
 def generate_launch_description():
+    """launch cbs_ta_replay node and rviz2 with case args"""
     pkg_share = Path(get_package_share_directory('cbs_ta_rviz'))
     cases_dir = pkg_share.parents[3] / 'cases'
     default_rviz = pkg_share / 'rviz' / 'replay.rviz'

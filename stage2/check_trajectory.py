@@ -1,3 +1,5 @@
+"""verify cbs_ta trajectory yaml -> check bounds, obstacles, goals, conflicts and stay_cost"""
+
 import sys
 import yaml
 
@@ -9,6 +11,8 @@ with open(input_path, encoding="utf-8") as f:
 
 with open(result_path, encoding="utf-8") as f:
     result = yaml.safe_load(f)
+
+# check yaml structure and agent names
 
 if (
     not isinstance(result, dict)
@@ -40,6 +44,7 @@ total_cost = 0
 stay_cost = 0
 errors = []
 
+# check each agent start, goal uniqueness, step validity and cost
 for agent in data["agents"]:
     name = agent["name"]
     path = result["schedule"][name]
@@ -80,6 +85,7 @@ for agent in data["agents"]:
     total_cost += cost
     stay_cost += stay_step 
 
+# check vertex and edge-swap conflicts across all steps
 num_steps = max(len(path) for path in result["schedule"].values())
 for step in range(num_steps):
     occupied = set()
@@ -97,6 +103,7 @@ for step in range(num_steps):
                 errors.append((name, step, "对向换边"))
             moves.add((start, end))
 
+# verify reported statistics.cost
 reported_cost = result["statistics"]["cost"]
 if total_cost != reported_cost:
     errors.append(("总代价不一致", total_cost, reported_cost))

@@ -1,3 +1,5 @@
+"""pilot run on 30 instances (5, 9, 19 agents x 10) -> test timing and verifier flow"""
+
 import os
 import subprocess
 import time
@@ -8,6 +10,7 @@ os.makedirs("results/pilot_30", exist_ok=True)
 manifest = []
 tasks = []
 
+# prepare 30 pilot instances
 for num_agents in [5, 9, 19]:
     for ex in range(10):
         raw_path = f"libMultiRobotPlanning/benchmark/8x8_obst12/map_8by8_obst12_agents{num_agents}_ex{ex}.yaml"
@@ -32,6 +35,7 @@ methods = [
 ]
 records = []
 
+# run cbs_ta and ta_plus_cbs on each pilot instance
 for num_agents, input_path in tasks:
     stem = os.path.splitext(os.path.basename(input_path))[0]
     for method, extra_args in methods:
@@ -122,6 +126,7 @@ for num_agents, input_path in tasks:
 
 assert len(records) == 60
 
+# save pilot summary with timing metadata
 summary = {
     "metadata": {
         "cpu": "Intel Core i7-14700KF",

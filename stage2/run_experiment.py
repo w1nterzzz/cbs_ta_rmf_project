@@ -1,3 +1,5 @@
+"""full 1900-pair (3800 runs) benchmark runner with jsonl checkpoint resume"""
+
 import os, time, subprocess, yaml, json
 
 tasks = []
@@ -16,6 +18,7 @@ methods = [
 records = []
 done = set()
 
+# resume finished runs from records.jsonl if present
 if os.path.exists("results/full_1900/records.jsonl"):
     with open("results/full_1900/records.jsonl", encoding="utf-8") as f:
         for record in f:
@@ -24,6 +27,7 @@ if os.path.exists("results/full_1900/records.jsonl"):
                 records.append(rec)
                 done.add((rec["instance"], rec["method"]))
 
+# run remaining pairs with 30s wall-clock cutoff and trajectory check
 for num_agents, ex, input_path in tasks:
     stem = os.path.splitext(os.path.basename(input_path))[0]
     for method, extra_args in methods:

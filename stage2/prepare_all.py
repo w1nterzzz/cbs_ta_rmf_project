@@ -1,3 +1,5 @@
+"""batch convert all 1900 benchmark instances (1..19 agents x 100) and write manifest"""
+
 import os
 import yaml
 from prepare_instance import prepare_one

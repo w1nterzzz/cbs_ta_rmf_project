@@ -1,0 +1,249 @@
+{
+  "wave1": {
+    "goals": [
+      "pantry",
+      "patrol_C"
+    ],
+    "grid_cost": 13,
+    "initial_assignment": {
+      "tinyRobot2": "patrol_C",
+      "tinyRobot5": "pantry"
+    },
+    "initial_booking_ids": {
+      "tinyRobot2": "direct_tinyRobot2_498624a0",
+      "tinyRobot5": "direct_tinyRobot5_ee774020"
+    },
+    "initial_poses": {
+      "tinyRobot1": {
+        "sim_time_sec": 7.7,
+        "level_name": "L1",
+        "x": 10.4331,
+        "y": -5.5751,
+        "yaw": 1.3286
+      },
+      "tinyRobot2": {
+        "sim_time_sec": 7.71,
+        "level_name": "L1",
+        "x": 20.4237,
+        "y": -5.3121,
+        "yaw": -0.7124
+      },
+      "tinyRobot3": {
+        "sim_time_sec": 7.71,
+        "level_name": "L1",
+        "x": 6.5258,
+        "y": -3.246,
+        "yaw": -1.9919
+      },
+      "tinyRobot4": {
+        "sim_time_sec": 7.7,
+        "level_name": "L1",
+        "x": 11.5563,
+        "y": -8.5925,
+        "yaw": -1.5768
+      },
+      "tinyRobot5": {
+        "sim_time_sec": 7.7,
+        "level_name": "L1",
+        "x": 15.1625,
+        "y": -8.5925,
+        "yaw": -1.6524
+      }
+    }
+  },
+  "wave2_replan": {
+    "added_goals": [
+      "lounge",
+      "hardware_2",
+      "coe"
+    ],
+    "all_active_goals": [
+      "pantry",
+      "patrol_C",
+      "lounge",
+      "hardware_2",
+      "coe"
+    ],
+    "trigger_max_moved_m": 1.8713,
+    "trigger_poses": {
+      "tinyRobot1": {
+        "sim_time_sec": 14.31,
+        "level_name": "L1",
+        "x": 10.4331,
+        "y": -5.5751,
+        "yaw": 1.3286
+      },
+      "tinyRobot2": {
+        "sim_time_sec": 14.31,
+        "level_name": "L1",
+        "x": 19.0075,
+        "y": -4.089,
+        "yaw": -0.7124
+      },
+      "tinyRobot3": {
+        "sim_time_sec": 14.31,
+        "level_name": "L1",
+        "x": 6.5258,
+        "y": -3.246,
+        "yaw": -1.9919
+      },
+      "tinyRobot4": {
+        "sim_time_sec": 14.31,
+        "level_name": "L1",
+        "x": 11.5563,
+        "y": -8.5925,
+        "yaw": -1.5768
+      },
+      "tinyRobot5": {
+        "sim_time_sec": 14.31,
+        "level_name": "L1",
+        "x": 15.2975,
+        "y": -6.942,
+        "yaw": -1.6524
+      }
+    },
+    "keep_wave1_locked_grid_cost": 49,
+    "keep_wave1_locked_assignment": {
+      "tinyRobot1": "coe",
+      "tinyRobot2": "patrol_C",
+      "tinyRobot3": "lounge",
+      "tinyRobot4": "hardware_2",
+      "tinyRobot5": "pantry"
+    },
+    "cbs_ta_5robots_grid_cost": 45,
+    "saved_grid_steps": 4,
+    "new_assignment": {
+      "tinyRobot1": "coe",
+      "tinyRobot2": "lounge",
+      "tinyRobot3": "pantry",
+      "tinyRobot4": "patrol_C",
+      "tinyRobot5": "hardware_2"
+    },
+    "preemptions": [
+      {
+        "robot": "tinyRobot2",
+        "old_waypoint": "patrol_C",
+        "new_waypoint": "lounge",
+        "cancelled_booking_id": "direct_tinyRobot2_498624a0",
+        "cancel_request_id": "cancel_1ef82d63",
+        "cancel_success": true
+      },
+      {
+        "robot": "tinyRobot5",
+        "old_waypoint": "pantry",
+        "new_waypoint": "hardware_2",
+        "cancelled_booking_id": "direct_tinyRobot5_ee774020",
+        "cancel_request_id": "cancel_0ed8f42f",
+        "cancel_success": true
+      }
+    ]
+  },
+  "all_passed": true,
+  "vehicles": [
+    {
+      "expected_robot": "tinyRobot1",
+      "final_waypoint": "coe",
+      "target_xy": [
+        5.3465,
+        -4.9768
+      ],
+      "request_id": "direct_tinyRobot1_4745657d",
+      "booking_id": "direct_tinyRobot1_4745657d",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot1",
+      "arrival_pose": {
+        "sim_time_sec": 46.31,
+        "level_name": "L1",
+        "x": 5.4026,
+        "y": -4.9892,
+        "yaw": 2.9246
+      },
+      "distance_error_m": 0.0575,
+      "passed": true
+    },
+    {
+      "expected_robot": "tinyRobot2",
+      "final_waypoint": "lounge",
+      "target_xy": [
+        20.6421,
+        -3.9893
+      ],
+      "request_id": "direct_tinyRobot2_c8655a0f",
+      "booking_id": "direct_tinyRobot2_c8655a0f",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot2",
+      "arrival_pose": {
+        "sim_time_sec": 21.81,
+        "level_name": "L1",
+        "x": 20.6234,
+        "y": -3.9905,
+        "yaw": 0.0647
+      },
+      "distance_error_m": 0.0187,
+      "passed": true
+    },
+    {
+      "expected_robot": "tinyRobot3",
+      "final_waypoint": "pantry",
+      "target_xy": [
+        16.8463,
+        -5.4041
+      ],
+      "request_id": "direct_tinyRobot3_ccfa04ef",
+      "booking_id": "direct_tinyRobot3_ccfa04ef",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot3",
+      "arrival_pose": {
+        "sim_time_sec": 75.9,
+        "level_name": "L1",
+        "x": 16.8462,
+        "y": -5.4437,
+        "yaw": 1.5682
+      },
+      "distance_error_m": 0.0396,
+      "passed": true
+    },
+    {
+      "expected_robot": "tinyRobot4",
+      "final_waypoint": "patrol_C",
+      "target_xy": [
+        18.8138,
+        -11.079
+      ],
+      "request_id": "direct_tinyRobot4_87aab572",
+      "booking_id": "direct_tinyRobot4_87aab572",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot4",
+      "arrival_pose": {
+        "sim_time_sec": 77.91,
+        "level_name": "L1",
+        "x": 18.8126,
+        "y": -11.0102,
+        "yaw": 1.5883
+      },
+      "distance_error_m": 0.0688,
+      "passed": true
+    },
+    {
+      "expected_robot": "tinyRobot5",
+      "final_waypoint": "hardware_2",
+      "target_xy": [
+        20.9482,
+        -7.4973
+      ],
+      "request_id": "direct_tinyRobot5_00356e1b",
+      "booking_id": "direct_tinyRobot5_00356e1b",
+      "final_status": "completed",
+      "assigned_robot": "tinyRobot5",
+      "arrival_pose": {
+        "sim_time_sec": 67.7,
+        "level_name": "L1",
+        "x": 20.9473,
+        "y": -7.5354,
+        "yaw": 1.5463
+      },
+      "distance_error_m": 0.0381,
+      "passed": true
+    }
+  ]
+}

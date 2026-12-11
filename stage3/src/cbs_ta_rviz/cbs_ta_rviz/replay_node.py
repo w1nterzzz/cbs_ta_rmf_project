@@ -18,7 +18,7 @@ AGENT_PALETTE = [
 
 
 def make_marker(frame_id, stamp, ns, marker_id, marker_type, pos, scale, rgba):
-    """Create a visualization Marker with position, scale, and RGBA color."""
+    """build rviz marker with position, scale and rgba"""
     m = Marker()
     m.header.frame_id = frame_id
     m.header.stamp = stamp
@@ -41,7 +41,7 @@ def make_marker(frame_id, stamp, ns, marker_id, marker_type, pos, scale, rgba):
 
 
 def _default_cases_dir():
-    """Locate stage3/cases relative to source file or installed package share."""
+    """find stage3/cases dir from source tree or package share"""
     src_cases = Path(__file__).resolve().parents[3] / 'cases'
     if src_cases.is_dir():
         return src_cases
@@ -49,9 +49,10 @@ def _default_cases_dir():
 
 
 class ReplayNode(Node):
-    """Synchronized RViz2 trajectory replay node for CBS-TA cases."""
+    """sync trajectory step replay in rviz2 with conflict highlight and pause_step"""
 
     def __init__(self):
+        """load map/trajectory yaml -> init marker/path publishers and step timer"""
         super().__init__('cbs_ta_replay')
 
         cases_dir = _default_cases_dir()
@@ -100,12 +101,14 @@ class ReplayNode(Node):
         self.timer = self.create_timer(self.step_period, self.on_timer)
 
     def on_timer(self):
+        """publish grid, bots, paths, conflict box and top hud for current step"""
         now = self.get_clock().now().to_msg()
         arr = MarkerArray()
         summary = []
 
         width, height = self.map_data['dimensions']
 
+        # draw grid floor and obstacle blocks
         tile_id = 0
         for gx in range(width):
             for gy in range(height):
@@ -127,6 +130,7 @@ class ReplayNode(Node):
                 )
             )
 
+        # update each bot pose, check vertex/edge conflicts and publish path trail
         occupied = {}
         moves = {}
         conflicts = []
@@ -192,6 +196,7 @@ class ReplayNode(Node):
                 trail.poses.append(ps)
             self.path_pubs[name].publish(trail)
 
+        # highlight conflict cell and top hud text
         conflict_box = make_marker(
             'map', now, 'conflict', 0, Marker.CUBE,
             (0.0, 0.0, 0.25), (0.92, 0.92, 0.50), (1.0, 0.15, 0.15, 0.50),
@@ -242,6 +247,7 @@ class ReplayNode(Node):
 
 
 def main(args=None):
+    """start cbs_ta_replay node"""
     rclpy.init(args=args)
     node = ReplayNode()
     try:

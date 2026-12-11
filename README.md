@@ -14,8 +14,8 @@ Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignmen
 | `stage2/` | CBS-TA vs. TA+CBS baseline, independent trajectory verifier, 1,900-pair (3,800-run) benchmark & Figure 3 reproduction | Completed |
 | `stage3/` | ROS 2 Jazzy (`ament_python` + `RViz2`) synchronized replay of conflict & task reassignment | Completed |
 | `stage4/` | Open-RMF Office dual-robot (`tinyRobot1`, `tinyRobot2`) live CBS-TA goal mapping, directed dispatch & arrival pose verification | Completed |
-| `stage5/` | Online rolling-horizon 2-robot CBS-TA replanning & mid-flight task preemption (`cancel_task_request`) under staggered task arrivals | Planned |
-| `stage6/` | Scaled 5-robot (`tinyRobot1`–`tinyRobot5`) Open-RMF Office multi-wave staggered task arrivals & joint CBS-TA reallocation | Planned |
+| `stage5/` | Online rolling-horizon 2-robot CBS-TA replanning & mid-flight task preemption (`cancel_task_request`) under staggered task arrivals | Completed |
+| `stage6/` | Scaled 5-robot (`tinyRobot1`–`tinyRobot5`) Open-RMF Office multi-wave staggered task arrivals & joint CBS-TA reallocation | Completed |
 
 ---
 
@@ -32,6 +32,8 @@ Quantitative reproduction of **Conflict-Based Search with Optimal Task Assignmen
   - `stage2/summarize_fig3.py`, `stage2/plot_fig3.py` — Paired statistical aggregation and 5-panel reproduction plotting.
   - `stage3/cases/` & `stage3/src/cbs_ta_rviz/` — Tri-stage twin-robot evidence (`case_a_root_conflict.yaml`, `case_b_ta_plus_cbs.yaml`, `case_c_cbs_ta.yaml`) and ROS 2 Jazzy `ament_python` synchronized trajectory replay node + RViz2 launch configuration (`MarkerArray`, `nav_msgs/Path`, live conflict highlighting, and `pause_step` frame freeze).
   - `stage4/office_mapping.yaml`, `stage4/dispatch_cbs_ta.py`, `stage4/verify_execution.py` — Explicit robot/waypoint mapping table, directed `robot_task_request` dispatcher, live C++ `cbs_ta` vs. `TA+CBS` assignment comparison, and WebSocket `task_state_update` + `/fleet_states` instant-of-arrival pose verification (capturing arrival coordinates prior to Open-RMF `park` return).
+  - `stage5/office_grid.py`, `stage5/online_replan_2robots.py` — Office `L1` `nav_graph` 4-connected corridor rasterizer (`19×13`), live robot coordinate snapping, dynamic Wave 2 C++ `cbs_ta` replanning (`cost: 16 -> 14`), in-flight task preemption (`cancel_task_request`), and arrival pose capture (`stage5/results/online_replan_2robots_evidence.json`).
+  - `stage6/setup_5robots_scene.py`, `stage6/online_replan_5robots.py` — Non-destructive 5-robot Office scene generator (`office_5robots`, deploying `tinyRobot1`–`tinyRobot5` in dedicated alcove chargers connected to wide main corridors) and multi-wave 5-robot C++ `cbs_ta` online reallocation + dual mid-flight preemption + 5-robot corridor traffic execution verifier (`stage6/results/online_replan_5robots_evidence.json`).
 
 ---
 
@@ -118,5 +120,47 @@ ros2 launch rmf_demos_gz office.launch.xml server_uri:="ws://127.0.0.1:7878"
 source /opt/ros/jazzy/setup.bash
 source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
 python3 stage4/verify_execution.py
+```
+
+---
+
+## Reproducing Stage 5 (Staggered 2-Robot Online CBS-TA Replanning & Preemption)
+
+`stage5/` rasterizes the Office `L1` navigation graph into a `19×13` 4-connected corridor grid (`office_grid.py`). At `t = 0` (Wave 1), `tinyRobot1` departs alone toward `patrol_C`; once it moves `>= 2.0 m` down the central corridor, a near task (`pantry`) arrives (Wave 2). Live `/fleet_states` poses are snapped onto the corridor grid for C++ `cbs_ta` replanning (`grid_cost: 16 -> 14`), `cancel_task_request` preempts `tinyRobot1`'s in-flight task, and reassigned tasks (`tinyRobot1 -> pantry` error `0.0354 m`, `tinyRobot2 -> patrol_C` error `0.0199 m`) are verified in `stage5/results/online_replan_2robots_evidence.json`.
+
+```bash
+# Terminal 1: Launch Open-RMF Office with WebSocket state broadcast
+source /opt/ros/jazzy/setup.bash
+source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
+ros2 launch rmf_demos_gz office.launch.xml server_uri:="ws://127.0.0.1:7878"
+
+# Terminal 2: Run staggered 2-robot online replanning & preemption verification
+source /opt/ros/jazzy/setup.bash
+source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
+python3 stage5/online_replan_2robots.py
+```
+
+---
+
+## Reproducing Stage 6 (5-Robot Office Scaling & Multi-Wave CBS-TA Replanning)
+
+`stage6/` derives an independent 5-robot Office simulation world (`office_5robots`) without modifying the upstream 2-robot `office` world, placing `tinyRobot1`–`tinyRobot5` in five separate leaf parking bays (`setup_5robots_scene.py`). In Wave 1, two tasks (`pantry`, `patrol_C`) arrive and C++ `cbs_ta` dispatches the optimal 2-robot subset (`tinyRobot2 -> patrol_C`, `tinyRobot5 -> pantry`, `grid_cost = 13`). Once the lead robot moves `>= 1.8 m`, Wave 2 injects three additional tasks (`lounge`, `hardware_2`, `coe`); 5-robot C++ `cbs_ta` jointly reallocates all 5 live poses across all 5 goals (`grid_cost: 49 -> 45`), preempts both in-flight Wave 1 tasks via `cancel_task_request`, and verifies all 5 completions (`0.0187 m`–`0.0688 m` arrival error) in `stage6/results/online_replan_5robots_evidence.json`.
+
+```bash
+# Generate 5-robot Office scene files and rebuild map/launch packages
+python3 stage6/setup_5robots_scene.py
+cd ~/workstation/repos/stage4/rmf_demos_ws
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select rmf_demos_maps rmf_demos rmf_demos_gz --cmake-force-configure --cmake-args -DNO_DOWNLOAD_MODELS=ON
+
+# Terminal 1: Launch 5-robot Open-RMF Office with WebSocket state broadcast
+source /opt/ros/jazzy/setup.bash
+source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
+ros2 launch rmf_demos_gz office_5robots.launch.xml server_uri:="ws://127.0.0.1:7878"
+
+# Terminal 2: Run 5-robot multi-wave CBS-TA replanning & arrival verification
+source /opt/ros/jazzy/setup.bash
+source ~/workstation/repos/stage4/rmf_demos_ws/install/setup.bash
+python3 ~/workstation/repos/cbs_ta_rmf_project/stage6/online_replan_5robots.py
 ```
 
